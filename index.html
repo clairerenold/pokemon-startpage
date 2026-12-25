@@ -351,11 +351,10 @@
       /* Nudges only "Showdown" to the right (try 2% or 5% to fine-tune) */
     }
 
-    ß
-
     /* =========================================
        4. HABITAT BACKGROUNDS (Uses PNGs in 'habitats/' folder if present, gradients as backup)
        ========================================= */
+       
     .env-grassland {
       background-image: url("habitats/grassland.png"), linear-gradient(to bottom, #6ec6ff 55%, #388e3c 55%);
     }
@@ -430,7 +429,7 @@
       <div class="search-wrapper">
         <div class="greeting-row">
           <h1>hi renold!</h1>
-          <img src="/Users/personal/Desktop/startpage/wooper-pokemon.gif" alt="Cat" class="my-gif">
+          <img src="wooper-pokemon.gif" alt="Cat" class="my-gif">
         </div>
 
         <form id="search-form" class="search-box" action="https://www.google.com/search" method="get">
@@ -668,6 +667,8 @@
         const habitat = speciesData.habitat ? speciesData.habitat.name : null;
         const types = pokemonData.types.map(t => t.type.name);
         const envClass = getEnvironment(habitat, types);
+
+        console.log(`Pokémon: ${name}, Habitat: ${habitat}, Types: ${types.join(', ')}, Env Class: ${envClass}`);
 
         document.getElementById('dex-screen').className = 'dex-screen env-' + envClass;
       } catch (err) {
