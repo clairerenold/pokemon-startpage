@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+    <title>practice</title>
+
+    <style>
+.container {
+    display: grid;
+  grid-template-areas:
+    "header header"
+    "menu content"
+    "footer footer";
+  grid-template-columns: 1fr 3fr;
+  gap: 3px;
+  background-color: dodgerblue;
+  padding: 5px;
+
+}
+.container div {
+  background-color: white;
+  padding: 10px;
+}
+.container div.header {
+  grid-area: header;
+  text-align: center;
+}
+.container div.menu {
+  grid-area: menu;
+}
+.container div.content {
+  grid-area: content;
+}
+.container div.footer {
+  grid-area: footer;
+  text-align: center;  
+}
+</style>
+    <body>
+        
+    <div class="container">
+       <div class="header"></div><h1>hello</h1></div>
+        <p>pretend i am a search bar</p>
+    
+    <div class="container">   
+        <div class="menu"></div>
+        <div class="content">
+            <img src="/Users/personal/Desktop/startpage/pokedex.png" alt="Pokedex">
+        </div>
+        <div class="footer"></div>
+    </div>
+    
+
+
+
+
+
+
+
+</html>

@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Tab</title>
+
+  <style>
+    /* =========================================
+       2. TOP-RIGHT CLOCK
+       ========================================= */
+    .clock {
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #c0caf5;
+      background-color: rgba(22, 22, 30, 0.85);
+      border: 1px solid #2f334d;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bg-video {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      z-index: -1;
+      filter: brightness(0.65);
+    }
+
+    /* =========================================
+       5. GREETING, CAT & SEARCH BAR
+       ========================================= */
+    .search-wrapper {
+      width: 480px;
+      max-width: 90vw;
+      margin-top: 40px;
+    }
+
+    .greeting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0 6px;
+    }
+
+    h1 {
+      font-size: 1.1rem;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      margin: 0;
+      padding-bottom: 6px;
+    }
+
+    .my-gif {
+      width: 50px;
+      height: auto;
+      display: block;
+      position: relative;
+      z-index: 2;
+      margin-bottom: -1px;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      box-sizing: border-box;
+      background-color: #16161e;
+      border: 1px solid #2f334d;
+      border-radius: 8px;
+      padding: 6px 8px 6px 14px;
+      transition: border-color 0.2s;
+    }
+
+    .search-box:focus-within {
+      border-color: #7aa2f7;
+    }
+
+    .search-icon {
+      color: #9ece6a;
+      display: flex;
+      align-items: center;
+      margin-right: 10px;
+    }
+
+    .search-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 4px 0;
+      margin: 0;
+      color: #c0caf5;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.95rem;
+    }
+
+    .search-box input::placeholder {
+      color: #565f89;
+    }
+
+    .search-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      background-color: #24283b;
+      border: 1px solid #3b4261;
+      border-radius: 6px;
+      color: #7aa2f7;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    .search-btn:hover {
+      background-color: #2f3549;
+    }
+
+    /* =========================================
+       6. BOOKMARK BUTTONS
+       ========================================= */
+    .links {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .links a {
+      text-decoration: none;
+      color: #cdd6f4;
+      background-color: #313244;
+      padding: 12px 24px;
+      border-radius: 10px;
+      transition: transform 0.15s, background-color 0.15s;
+    }
+
+    .links a:hover {
+      background-color: #89b4fa;
+      color: #1e1e2e;
+      transform: translateY(-3px);
+    }
+
+
+    /* =========================================
+       1. PAGE LAYOUT & BACKGROUND VIDEO
+       ========================================= */
+    body {
+      background-color: #083669;
+      color: #cdd6f4;
+      font-family: system-ui, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    /* 3-column grid: top row fits your search/links, bottom row fills the rest */
+    .page-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      /* 3 equal columns */
+      grid-template-rows: auto 1fr;
+      /* Row 1 = auto height, Row 2 = rest of screen */
+      gap: 28px 24px;
+      /* Space between rows & columns */
+      width: 100%;
+      min-height: 100vh;
+      padding: 35px 30px 30px;
+      box-sizing: border-box;
+    }
+
+    /* Makes the top section stretch across all 3 columns */
+    .top-section {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* Each of the 3 columns underneath */
+    .grid-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      /* Tip: remove the comment markers on the line below if you ever want to see the invisible grid boxes! */
+      /* border: 1px dashed rgba(255, 255, 255, 0.25); */
+    }
+
+
+    /* =========================================
+       3. POKÉDEX & OVERLAYS
+       ========================================= */
+    .pokedex {
+      position: relative;
+      /* Keeps all screens locked inside the Pokédex */
+      width: 100%;
+      max-width: 420px;
+      /* Adjust Pokédex size inside Column 1 here */
+      margin-top: 40px;
+
+
+    }
+
+    .pokedex-frame {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .dex-screen {
+      position: absolute;
+      top: 28%;
+      left: 10.2%;
+      width: 30.8%;
+      height: 28.8%;
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-size: cover;
+      background-position: center;
+      image-rendering: pixelated;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .dex-sprite {
+      width: 68%;
+      height: 68%;
+      object-fit: contain;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5));
+    }
+
+    .dex-info {
+      position: absolute;
+      top: 79%;
+      left: 13%;
+      width: 15.5%;
+      height: 9.5%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+      padding: 2px 4px;
+      box-sizing: border-box;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-weight: 700;
+      line-height: 1.05;
+      color: #0b2b18;
+    }
+
+    .dex-buttons {
+      position: absolute;
+      top: 50%;
+      /* <-- Changed from 49.2% */
+      left: 59.2%;
+      width: 31.4%;
+      height: 12.5%;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+    }
+
+    .dex-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 3px;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .dex-btn:hover {
+      background-color: rgba(255, 255, 255, 0.28);
+      transform: scale(1.08);
+    }
+
+    .dex-btn img {
+      width: 60%;
+      height: 60%;
+      object-fit: contain;
+      border-radius: 3px;
+    }
+
+    /* Top green LCD screen (Pokédex summary) */
+    .dex-summary {
+      position: absolute;
+      top: 31%;
+      /* <-- Changed from 32.5% */
+      left: 58.6%;
+      width: 31.4%;
+      height: 15%;
+      /* <-- Changed from 14% */
+      padding: 4px 7px;
+      box-sizing: border-box;
+      overflow-y: auto;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: clamp(0.4rem, 0.52vw, 0.52rem);
+      /* <-- Fits more text cleanly */
+      line-height: 1.15;
+      color: #9ff0b8;
+      scrollbar-width: thin;
+      scrollbar-color: #2e7d52 transparent;
+    }
+
+    /* Bottom two green boxes (Showdown & Pokémillion) */
+    .dex-bottom-links {
+      position: absolute;
+      top: 81%;
+      /* <-- Changed from 79.5% */
+      left: 58.6%;
+      width: 31.4%;
+      height: 6%;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .dex-bottom-btn {
+      width: 40%;
+      /* <-- Gives Pokémillion room on the left edge */
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: clamp(0.36rem, 0.48vw, 0.48rem);
+      font-weight: 700;
+      color: #9ff0b8;
+      border-radius: 4px;
+      transition: background-color 0.15s;
+    }
+
+    .dex-bottom-btn:hover {
+      background-color: rgba(159, 240, 184, 0.18);
+    }
+
+    .dex-bottom-btn:first-child {
+      margin-left: 4%;
+      /* Nudges only "Showdown" to the right (try 2% or 5% to fine-tune) */
+    }
+
+    ß
+
+    /* =========================================
+       4. HABITAT BACKGROUNDS (Uses PNGs in 'habitats/' folder if present, gradients as backup)
+       ========================================= */
+    .env-grassland {
+      background-image: url("habitats/grassland.png"), linear-gradient(to bottom, #6ec6ff 55%, #388e3c 55%);
+    }
+
+    .env-forest {
+      background-image: url("habitats/forest.png"), linear-gradient(to bottom, #2e5d3a 50%, #143015 50%);
+    }
+
+    .env-sea {
+      background-image: url("habitats/sea.png"), linear-gradient(to bottom, #81d4fa 45%, #014377 45%);
+    }
+
+    .env-waters-edge {
+      background-image: url("habitats/waters-edge.png"), linear-gradient(to bottom, #80deea 50%, #00838f 100%);
+    }
+
+    .env-mountain {
+      background-image: url("habitats/mountain.png"), linear-gradient(to bottom, #ffab91 48%, #4e342e 48%);
+    }
+
+    .env-rough-terrain {
+      background-image: url("habitats/rough-terrain.png"), linear-gradient(to bottom, #ffb74d 52%, #8d4e25 52%);
+    }
+
+    .env-cave {
+      background-image: url("habitats/cave.png"), radial-gradient(circle, #4a4458, #120f18);
+    }
+
+    .env-urban {
+      background-image: url("habitats/urban.png"), linear-gradient(to bottom, #1a237e 55%, #11171a 55%);
+    }
+
+    .env-ice {
+      background-image: url("habitats/ice.png"), linear-gradient(to bottom, #b3e5fc 55%, #90caf9 55%);
+    }
+
+    .env-rare {
+      background-image: url("habitats/rare.png"), radial-gradient(circle, #7b1fa2, #0d0724);
+    }
+
+
+    /* Automatically stacks into 1 column when the screen is phone-sized */
+    @media (max-width: 768px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding-top: 75px;
+        /* Leaves room at the top for the clock */
+      }
+
+      .pokedex {
+        margin-top: 10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="clock" class="clock">00:00:00</div>
+
+  <video class="bg-video" autoplay muted loop playsinline>
+    <source src="pokemon-emerald-title-screen-pixel-moewalls-com.mp4" type="video/mp4">
+  </video>
+
+
+  <div class="page-grid">
+
+    <!-- TOP ROW: Spans across all 3 columns -->
+    <div class="top-section">
+      <!-- Move your existing <div class="search-wrapper">...</div> here -->
+      <!-- 2. Greeting, Cat & Search Bar -->
+      <div class="search-wrapper">
+        <div class="greeting-row">
+          <h1>hi renold!</h1>
+          <img src="/Users/personal/Desktop/startpage/wooper-pokemon.gif" alt="Cat" class="my-gif">
+        </div>
+
+        <form id="search-form" class="search-box" action="https://www.google.com/search" method="get">
+          <span class="search-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </span>
+
+          <input id="search-input" type="text" name="q" placeholder="Search the web or enter an address" autofocus>
+
+          <button type="submit" class="search-btn" aria-label="Search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 10 4 15 9 20"></polyline>
+              <path d="M20 4v7a4 4 0 0 1-4 4H4"></path>
+            </svg>
+          </button>
+        </form>
+      </div>
+      <!-- Move your existing <div class="links">...</div> here -->
+      <!-- 3. Favorite Links -->
+      <div class="links">
+        <a href="https://www.youtube.com">YouTube</a>
+        <a href="https://mail.google.com">Gmail</a>
+      </div>
+    </div>
+
+    <!-- BOTTOM ROW, COLUMN 1: Pokédex -->
+    <div class="grid-col">
+      <!-- Move your existing <div class="pokedex">...</div> here -->
+      <!-- 1. Interactive Pokédex -->
+      <div class="pokedex">
+        <img src="pokedex.png" alt="Pokédex" class="pokedex-frame">
+
+        <div id="dex-screen" class="dex-screen env-grassland">
+          <img id="dex-sprite" class="dex-sprite" src="" alt="Loading...">
+        </div>
+
+        <div id="dex-info" class="dex-info">Loading...</div>
+        <!-- Top green summary box -->
+        <div id="dex-summary" class="dex-summary">Loading summary...</div>
+
+        <div class="dex-buttons">
+          <a class="dex-btn" href="https://www.youtube.com" title="YouTube"><img
+              src="https://www.google.com/s2/favicons?domain=youtube.com&sz=64" alt="YouTube"></a>
+          <a class="dex-btn" href="https://www.reddit.com" title="Reddit"><img
+              src="https://www.google.com/s2/favicons?domain=reddit.com&sz=64" alt="Reddit"></a>
+          <a class="dex-btn" href="https://mail.google.com" title="Gmail"><img
+              src="https://www.google.com/s2/favicons?domain=mail.google.com&sz=64" alt="Gmail"></a>
+          <a class="dex-btn" href="https://en.wikipedia.org" title="Wikipedia"><img
+              src="https://www.google.com/s2/favicons?domain=wikipedia.org&sz=64" alt="Wikipedia"></a>
+          <a class="dex-btn" href="https://github.com" title="GitHub"><img
+              src="https://www.google.com/s2/favicons?domain=github.com&sz=64" alt="GitHub"></a>
+
+          <a class="dex-btn" href="https://www.twitch.tv" title="Twitch"><img
+              src="https://www.google.com/s2/favicons?domain=twitch.tv&sz=64" alt="Twitch"></a>
+          <a class="dex-btn" href="https://open.spotify.com" title="Spotify"><img
+              src="https://www.google.com/s2/favicons?domain=spotify.com&sz=64" alt="Spotify"></a>
+          <a class="dex-btn" href="https://discord.com/app" title="Discord"><img
+              src="https://www.google.com/s2/favicons?domain=discord.com&sz=64" alt="Discord"></a>
+          <a class="dex-btn" href="https://bulbapedia.bulbagarden.net" title="Bulbapedia"><img
+              src="https://www.google.com/s2/favicons?domain=bulbagarden.net&sz=64" alt="Bulbapedia"></a>
+          <a class="dex-btn" href="https://www.bbc.co.uk" title="BBC"><img
+              src="https://www.google.com/s2/favicons?domain=bbc.co.uk&sz=64" alt="BBC"></a>
+        </div>
+        <!-- Bottom two green boxes -->
+        <div class="dex-bottom-links">
+          <a class="dex-bottom-btn" href="https://play.pokemonshowdown.com/" title="Pokémon Showdown">Showdown</a>
+          <a class="dex-bottom-btn" href="https://pokemillion.com/" title="Pokémillion">Pokémillion</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM ROW, COLUMN 2: Empty for now (keeps Rayquaza & May visible!) -->
+    <div class="grid-col">
+    </div>
+
+    <!-- BOTTOM ROW, COLUMN 3: Empty for now -->
+    <div class="grid-col">
+    </div>
+
+  </div>
+
+
+
+
+  </div>
+
+  <script>
+    // --- 1. Clock ---
+    function updateClock() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('clock').textContent = `${hours}:${minutes}:${seconds}`;
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // --- 2. Smart Search Bar ---
+    const searchForm = document.getElementById('search-form');
+    const searchInput = document.getElementById('search-input');
+
+    const shortcuts = {
+      '!yt': 'https://www.youtube.com/results?search_query=',
+      '!w': 'https://en.wikipedia.org/wiki/Special:Search?search=',
+      '!r': 'https://www.reddit.com/search/?q=',
+      '!g': 'https://www.google.com/search?q=',
+      '!i': 'https://www.google.com/search?tbm=isch&q=',
+      '!m': 'https://www.google.com/maps/search/'
+    };
+
+    searchForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const query = searchInput.value.trim();
+      if (!query) return;
+
+      const firstSpace = query.indexOf(' ');
+      const prefix = (firstSpace === -1 ? query : query.slice(0, firstSpace)).toLowerCase();
+      const searchTerm = firstSpace === -1 ? '' : query.slice(firstSpace + 1).trim();
+
+      if (shortcuts[prefix]) {
+        if (searchTerm) {
+          window.location.href = shortcuts[prefix] + encodeURIComponent(searchTerm);
+        } else {
+          window.location.href = new URL(shortcuts[prefix]).origin;
+        }
+        return;
+      }
+
+      if (/^https?:\/\//i.test(query)) {
+        window.location.href = query;
+      } else if (/^[^\s]+\.[a-z]{2,}([:\/?].*)?$/i.test(query)) {
+        window.location.href = 'https://' + query;
+      } else {
+        window.location.href = 'https://www.google.com/search?q=' + encodeURIComponent(query);
+      }
+    });
+
+    // --- 3. Interactive Pokédex ---
+    function getEnvironment(habitat, types) {
+      if (types.includes('ice')) return 'ice';
+      if (habitat) return habitat;
+
+      const primary = types[0];
+      const typeToEnv = {
+        water: 'sea',
+        grass: 'forest',
+        bug: 'forest',
+        fire: 'mountain',
+        rock: 'mountain',
+        dragon: 'mountain',
+        ground: 'rough-terrain',
+        ghost: 'cave',
+        dark: 'cave',
+        steel: 'cave',
+        electric: 'urban',
+        poison: 'urban',
+        psychic: 'rare',
+        fairy: 'rare',
+        normal: 'grassland',
+        fighting: 'grassland',
+        flying: 'grassland'
+      };
+      return typeToEnv[primary] || 'grassland';
+    }
+
+    async function loadPokedex() {
+      const HOURLY_MODE = false;
+      const TOTAL_POKEMON = 1025;
+
+      let dexId;
+      if (HOURLY_MODE) {
+        const hourSeed = Math.floor(Date.now() / (1000 * 60 * 60));
+        dexId = (((hourSeed * 2654435761) >>> 0) % TOTAL_POKEMON) + 1;
+      } else {
+        dexId = Math.floor(Math.random() * TOTAL_POKEMON) + 1;
+      }
+
+      try {
+        const speciesRes = await fetch(`https://pokeapi.co/api/v2/pokemon-species/${dexId}`);
+        const speciesData = await speciesRes.json();
+
+        const defaultVariety = speciesData.varieties.find(v => v.is_default);
+        const pokemonUrl = defaultVariety ? defaultVariety.pokemon.url : `https://pokeapi.co/api/v2/pokemon/${dexId}`;
+        const pokemonRes = await fetch(pokemonUrl);
+        const pokemonData = await pokemonRes.json();
+
+        const enNameObj = speciesData.names.find(n => n.language.name === 'en');
+        const name = enNameObj ? enNameObj.name : speciesData.name;
+        const formattedId = '#' + String(dexId).padStart(4, '0');
+
+        const infoBox = document.getElementById('dex-info');
+        const infoTarget = document.getElementById('dex-text') || infoBox;
+        infoTarget.textContent = `${formattedId}\n${name}`;
+
+        const usableWidth = infoBox.clientWidth - 10;
+        if (usableWidth > 10) {
+          const autoSize = Math.min(10.5, usableWidth / (Math.max(name.length, 6) * 0.62));
+          infoBox.style.fontSize = Math.max(6, autoSize) + 'px';
+        }
+        // Grab English Pokédex summary & clean up old Game Boy line breaks
+        const enEntries = speciesData.flavor_text_entries.filter(e => e.language.name === 'en');
+        const rawSummary = enEntries.length
+          ? enEntries[enEntries.length - 1].flavor_text
+          : (speciesData.genera.find(g => g.language.name === 'en')?.genus || 'No Pokédex data.');
+        const cleanSummary = rawSummary.replace(/[\n\f\r]+/g, ' ').replace(/\s+/g, ' ').trim();
+        document.getElementById('dex-summary').textContent = cleanSummary;
+        // 1. Official 2D Black & White animated sprites (Gen 1–5)
+        const bwAnimated =
+          pokemonData.sprites?.versions?.['generation-v']?.['black-white']?.animated?.front_default;
+
+        // 2. Community 2D Gen 5-style animated sprites for newer Pokémon (Gen 6–9)
+        const showdownName = pokemonData.species.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const gen5AniUrl = `https://play.pokemonshowdown.com/sprites/gen5ani/${showdownName}.gif`;
+
+        // 3. Static 2D pixel sprite fallback if a brand-new Gen 9 mon isn't animated yet
+        const staticFallback =
+          pokemonData.sprites?.front_default ||
+          pokemonData.sprites?.other?.['official-artwork']?.front_default;
+
+        const spriteEl = document.getElementById('dex-sprite');
+        spriteEl.alt = name;
+        spriteEl.onerror = function () {
+          this.onerror = null;
+          this.src = staticFallback;
+        };
+        spriteEl.src = bwAnimated || gen5AniUrl;
+
+
+        const habitat = speciesData.habitat ? speciesData.habitat.name : null;
+        const types = pokemonData.types.map(t => t.type.name);
+        const envClass = getEnvironment(habitat, types);
+
+        document.getElementById('dex-screen').className = 'dex-screen env-' + envClass;
+      } catch (err) {
+        document.getElementById('dex-info').textContent = 'Offline';
+      }
+    }
+
+    loadPokedex();
+  </script>
+</body>
+
+</html>
